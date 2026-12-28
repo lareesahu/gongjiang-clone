@@ -50,6 +50,20 @@ python scripts/play_h5.py             # Playwright + Chrome 真实拖拽试玩�
 | 苏雪等人物表情 + 章节插画 + 对话文本 | `chatdialog_assets_*`、`dialogpic_assets_*`、`dialogchunk_assets_*` | — |
 | 商城 6 个钻石礼包（人民币分） | `OfferSO__offers.json`（Group=GemOffer） | `BuyValue/RewardStr` |
 
+## 剧情对话与跳过（按原版取证后对齐）
+
+取证来源是原版 `data.unityweb` 里的 `Playflock.Game.dll` 元数据与 `DialogUI` 图集（原版 UGUI/FGUI 包本体不在已下载的 bundle 里）：
+
+- 原版结构：`DialogueController`（`_phraseIndex` / `_textIndex` 逐字打、`CanSkip` / `_canSkip`、`ShowSkipAlert`、`SkipBySkipper`、`CompleteDialogue`）；`BubbleDialogueController`（`_nextButton`、`_skip`、`TryContinueDialogue`、`NextDialogue`、`CheckSkipFlag`、`SkipDialog`、`OnAvailable_SkipCutscene`）；`CurtainController`（`ShowSkipButton` / `HideSkipButton` / `showSkipBtn` / `OnSkip` / `SyncSkipperWidget`，对话时盖一层幕布）。
+- 原版 DialogUI 图集 7 件已抽出：奶油色气泡底板、带左下小尾巴的白色描边、圆形头像底盘、白环、快进按钮（▶▶|，104×65）。
+- 本版做法（`src/ui/renderer.js` 的 `drawDialog` / `advanceDialog` / `dialogShown`）：
+  - 对话是幕布模式，开对话时 HUD 与底部导航不画（对应原版 `CurtainController.ShowCurtain`）；
+  - 气泡 = `dl_bubble` + `dl_rect`（原版底板 + 描边尾巴），头像 = `dl_circle` + 表情图 + `dl_ring`（原版 `DialogUI/Npc`）；
+  - 逐字打字 34 字/秒，点一下把这一句打完，再点一下才进下一句（对应 `_textIndex`）；
+  - 右上角是原版快进按钮 `dl_fast`，点一下整段直接结束并照常触发对话结束后的逻辑（对应 `SkipDialog()` → `CompleteDialogue`）；
+  - 对话所有句子（开场 101、任务前/后对话、剧情回放）都走同一套 UI。
+- 未对齐的地方：原版 FGUI 包二进制没拿到，跳过按钮的精确坐标、以及 `ShowSkipAlert`（不可跳过时的提示）挂的是什么文案无法逐像素核对；本版剧情一律可跳过，所以没有加提示弹窗。
+
 ## 推断的部分（原表未直接给出，已在代码里注明）
 
 - 生成订单里每种物品的要数：按单价分三档取 1–3 / 1–2 / 1（原表只有固定订单和物品池）。

@@ -325,11 +325,13 @@
     /* ---------------- room screen ---------------- */
     function drawRoom() {
       var L = ui.L;
-      // title
-      text('杂货铺 · 翻修', 18, 92, 19, PAL.text, 'left', true);
       var S = eng.state;
-      uiImg('gem', W - 96, 82, 18, 18); text(String(S.gems), W - 75, 91, 12, PAL.sub, 'left', true);
-      uiImg('bill', W - 48, 82, 18, 18); text(String(S.coins), W - 27, 91, 12, '#9A6418', 'left', true);
+      if (!ui.dialog) {
+        // title + currencies
+        text('杂货铺 · 翻修', 18, 92, 19, PAL.text, 'left', true);
+        uiImg('gem', W - 96, 82, 18, 18); text(String(S.gems), W - 75, 91, 12, PAL.sub, 'left', true);
+        uiImg('bill', W - 48, 82, 18, 18); text(String(S.coins), W - 27, 91, 12, '#9A6418', 'left', true);
+      }
       // room viewport
       var vx = 8, vy = 108, vw = W - 16, vh = H - 108 - 74 - 150;
       fillRR(vx, vy, vw, vh, 16, '#E7D3AF');
@@ -351,8 +353,9 @@
       }
       ctx.restore();
       strokeRR(vx + 0.5, vy + 0.5, vw - 1, vh - 1, 16, '#C9A16B', 1.5);
-      // task card
+      // task card (not drawn while a dialogue is open: the dialogue curtain covers it)
       var cty = vy + vh + 8, cth = H - 74 - 8 - cty;
+      if (ui.dialog) return;
       fillRR(vx, cty, vw, cth, 16, '#FFFBEF');
       strokeRR(vx + 0.5, cty + 0.5, vw - 1, cth - 1, 16, '#D7B183', 1.5);
       var cur = eng.currentTask();
