@@ -38,10 +38,29 @@ async def main():
         await page.wait_for_function("window.GJ_APP && window.GJ_APP.ready === true", timeout=180000)
         await page.wait_for_timeout(800)
 
-        # opening dialog: advance until a picture is on screen (dialog 101 has dialogPic lines)
-        for _ in range(12):
+        # ---- the original dialogue behaviour: typewriter text, tap finishes / advances, fast-forward skip ----
+        d0 = await page.evaluate("(function(){var d=window.GJ_APP.ui.ui.dialog; return d?{i:d.i,len:d.lines[d.i].t.length}:null;})()")
+        check('opening dialogue starts at line 0', d0 is not None and d0['i'] == 0 and d0['len'] > 15, d0)
+        # re-open it so the typewriter clock restarts right before the two taps
+        await page.evaluate("(function(){window.GJ_APP.ui.openDialog(window.GJ_APP.ui.ui.dialog.id);})()")
+        await page.mouse.click(195, 420)
+        await page.wait_for_timeout(60)
+        d1 = await page.evaluate("(function(){var d=window.GJ_APP.ui.ui.dialog; return d?{i:d.i,t0:d.t0}:null;})()")
+        check('tap while typing finishes the line, does not advance', d1 is not None and d1['i'] == 0 and d1['t0'] < 0, d1)
+        await page.mouse.click(195, 420)
+        await page.wait_for_timeout(60)
+        d2 = await page.evaluate("(function(){var d=window.GJ_APP.ui.ui.dialog; return d?{i:d.i,t0:d.t0}:null;})()")
+        check('next tap advances to line 1', d2 is not None and d2['i'] == 1 and d2['t0'] > 0, d2)
+        skip_reg = await page.evaluate("(function(){var u=window.GJ_APP.ui.ui; var r=u.regions.filter(function(x){return x.act==='dialogSkip';})[0]; return r?[r.x,r.y,r.w,r.h]:null;})()")
+        check('original fast-forward skip button is present top-right', bool(skip_reg) and skip_reg[0] > 280 and skip_reg[1] < 40, skip_reg)
+        # advance with real taps until the line carrying the chapter picture is up (dialog 101 line 2 has dialogPic101)
+        for _ in range(40):
             await page.mouse.click(195, 420)
-            await page.wait_for_timeout(120)
+            await page.wait_for_timeout(90)
+            st = await page.evaluate("(function(){var d=window.GJ_APP.ui.ui.dialog; if(!d) return {gone:true}; return {i:d.i,pic:d.pic};})()")
+            if st.get('pic'):
+                break
+        await page.wait_for_timeout(1200)
         await page.screenshot(path=os.path.join(OUT, '10-dialog-pic.png'))
         # skip button (top right)
         await page.mouse.click(390 - 38, 26)

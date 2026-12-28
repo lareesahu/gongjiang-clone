@@ -440,16 +440,29 @@
       }
     }
 
-    /* ---------------- dialog overlay ---------------- */
+    /* ---------------- dialog overlay ----------------
+       Matches the original DialogUI package: cream MessagePanel + white outline bubble with the
+       tail to the left, the Npc portrait in a ring (DialogUI/Npc), a typewriter text index (the
+       original DialogueController._textIndex: a tap finishes the typing, the next tap advances)
+       and the original fast-forward skip button (DialogUI atlas p05, BubbleDialogueController._skip):
+       one tap skips the whole dialogue, same as SkipDialog(). */
+    var DIALOG_CPS = 34;             /* typewriter chars per second */
     function openDialog(id, onDone) {
       var sc = eng.script(id);
       if (!sc || !sc.lines.length) { if (onDone) onDone(); return; }
-      ui.dialog = { id: id, lines: sc.lines, i: 0, onDone: onDone, pic: null };
+      ui.dialog = { id: id, lines: sc.lines, i: 0, onDone: onDone, pic: null, t0: Date.now() };
       if (eng.state) eng.state.dialogsSeen[id] = true;
       if (sc.lines[0].p) ui.dialog.pic = sc.lines[0].p;
     }
+    function dialogShown(d) {
+      var full = d.lines[d.i].t.length;
+      if (d.t0 < 0) return full;                       /* tap already finished this line */
+      var n = Math.floor((Date.now() - d.t0) / 1000 * DIALOG_CPS);
+      return n >= full ? full : n;
+    }
     function advanceDialog() {
       var d = ui.dialog; if (!d) return;
+      if (d.t0 >= 0 && dialogShown(d) < d.lines[d.i].t.length) { d.t0 = -1; return; }
       d.i++;
       if (d.i >= d.lines.length) {
         ui.dialog = null;
@@ -457,66 +470,47 @@
         onSave();
         return;
       }
+      d.t0 = Date.now();
       if (d.lines[d.i].p) d.pic = d.lines[d.i].p;
     }
     function drawDialog() {
-      var d = ui.dialog, L = L0();
+      var d = ui.dialog, i;
       ctx.fillStyle = 'rgba(40,24,8,0.55)'; ctx.fillRect(0, 0, W, H);
-      // picture
-      var picH = 0;
       if (d.pic) {
-        var key = 'pic:' + d.pic, im = img(key);
+        var im = img('pic:' + d.pic);
         var pw = W - 36, ph = pw * 440 / 792, py = 64;
         if (im) {
           ctx.save(); rr(18, py, pw, ph, 14); ctx.clip();
           ctx.drawImage(im, 18, py, pw, ph); ctx.restore();
           strokeRR(18, py, pw, ph, 14, '#F1D9AC', 2);
-          picH = ph + 64;
         }
       }
       var line = d.lines[d.i];
-      var side = line.s || 'left';
-      var bubY = H - 196, bubH = 118;
-      var faceSize = 132;
-      var bubbleX = side === 'left' && M.faces.sprites[line.f] ? 118 : 12;
-      var bubbleW = W - bubbleX - 12;
-      if (side === 'right' && M.faces.sprites[line.f]) { bubbleX = 12; bubbleW = W - 118 - 24 + 8; }
-      // face
-      var fName = line.f;
-      var fx = side === 'left' ? 8 : W - faceSize - 8;
-      if (M.faces.sprites[fName] && sprite('faces', fName, fx, H - 74 - faceSize, faceSize)) {
-        // ok
+      /* MessagePanel + white outline bubble with tail (original DialogUI atlas) */
+      var px = 104, py2 = H - 186, pw2 = W - px - 12, ph2 = 116;
+      uiImg('dl_bubble', px, py2, pw2, ph2);
+      uiImg('dl_rect', px - 7, py2 - 6, pw2 + 14, ph2 + 11);
+      /* Npc portrait in the round plate + ring (left, where the bubble tail points) */
+      var cr = 45, cx = 58, cy = H - 122;
+      uiImg('dl_circle', cx - cr, cy - cr, cr * 2, cr * 2);
+      if (M.faces.sprites[line.f]) {
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, cr - 5, 0, Math.PI * 2); ctx.clip();
+        var fs = cr * 2 * 1.06; sprite('faces', line.f, cx - fs / 2, cy - fs / 2 + 6, fs);
+        ctx.restore();
       } else {
-        // fallback: name disc
-        ctx.beginPath(); ctx.arc(side === 'left' ? 8 + faceSize / 2 : W - 8 - faceSize / 2, H - 74 - faceSize / 2, faceSize / 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#C9A16B'; ctx.fill();
-        text((line.n || '苏雪').slice(0, 1), side === 'left' ? 8 + faceSize / 2 : W - 8 - faceSize / 2, H - 74 - faceSize / 2, 34, '#FFF6E4', 'center', true);
+        text((line.n || '苏雪').slice(0, 1), cx, cy, 32, '#8A5A2B', 'center', true);
       }
-      // bubble
-      fillRR(bubbleX, bubY, bubbleW, bubH, 16, '#FFFBF0');
-      strokeRR(bubbleX + 0.5, bubY + 0.5, bubbleW - 1, bubH - 1, 16, '#C9A16B', 1.5);
-      // name plate
-      var nm = line.n || (side === 'left' ? '苏雪' : '');
-      if (nm) {
-        var nw = textW(nm, 11.5, true) + 20;
-        var nx = side === 'left' ? bubbleX + 14 : bubbleX + bubbleW - nw - 14;
-        fillRR(nx, bubY - 13, nw, 22, 11, '#9A5A22');
-        text(nm, nx + nw / 2, bubY - 2, 11.5, '#FFF3D6', 'center', true);
+      uiImg('dl_ring', cx - cr - 2, cy - cr - 2, cr * 2 + 4, cr * 2 + 4);
+      /* speaker name + typewriter text */
+      if (line.n) text(line.n, px + 18, py2 + 21, 12.5, '#8A5A2B', 'left', true);
+      var shown = dialogShown(d);
+      var lines = wrap(line.t.slice(0, shown), pw2 - 36, 13.5, false);
+      for (i = 0; i < lines.length && i < 4; i++) {
+        text(lines[i], px + 18, py2 + 42 + i * 19, 13.5, PAL.text, 'left', false);
       }
-      // text
-      var lines = wrap(line.t, bubbleW - 26, 14.5, true), ty = bubY + 22;
-      for (var i = 0; i < lines.length && i < 4; i++) {
-        text(lines[i], bubbleX + 14, ty + i * 21, 14.5, PAL.text, 'left', false);
-      }
-      // continue hint
-      var blink = (Math.floor(Date.now() / 500) % 2) === 0;
-      text('轻触继续 ▸', bubbleX + bubbleW - 14, bubY + bubH - 14, 10.5, blink ? PAL.orange : PAL.sub, 'right', false);
-      // progress
-      text((d.i + 1) + ' / ' + d.lines.length, W / 2, 28, 11, '#F6E7CA', 'center', false);
-      // skip
-      fillRR(W - 64, 14, 52, 24, 12, 'rgba(255,246,228,0.9)');
-      text('跳过', W - 38, 26, 11.5, PAL.text, 'center', true);
-      region(W - 64, 14, 52, 24, 'dialogSkip', 0);
+      /* original fast-forward skip button: one tap = skip the whole dialogue */
+      uiImg('dl_fast', W - 96, 14, 84, 52);
+      region(W - 96, 14, 84, 52, 'dialogSkip', 0);
     }
     function L0() { return ui.L; }
 
@@ -694,12 +688,12 @@
       grd.addColorStop(0, '#FBF1DA'); grd.addColorStop(1, '#F1DDB8');
       ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
       try { eng.tick(); } catch (e) { }
-      drawHud();
+      if (!ui.dialog) drawHud();
       if (ui.screen === 'board') { drawOrders(); drawBoard(); }
       else if (ui.screen === 'room') drawRoom();
       else if (ui.screen === 'shop') drawShop();
       else if (ui.screen === 'story') drawStory();
-      drawNav();
+      if (!ui.dialog) drawNav();
       if (ui.panel) drawPanel();
       if (ui.dialog) drawDialog();
       if (ui.levelUp) drawLevelUp();
