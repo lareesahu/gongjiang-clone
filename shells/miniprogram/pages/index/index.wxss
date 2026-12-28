@@ -1,0 +1,3 @@
+page { background: #F1DDB8; }
+.page { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+.game { position: absolute; left: 0; width: 100vw; display: block; }

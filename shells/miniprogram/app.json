@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarBackgroundColor": "#8E5B28",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "工匠小能手 · 杂货铺",
+    "backgroundColor": "#F1DDB8",
+    "backgroundTextStyle": "light",
+    "pageOrientation": "portrait"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

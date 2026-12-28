@@ -1,0 +1,4 @@
+page {
+  background: #F1DDB8;
+  overflow: hidden;
+}

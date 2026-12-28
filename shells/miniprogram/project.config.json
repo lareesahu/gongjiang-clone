@@ -1,0 +1,23 @@
+{
+  "appid": "touristappid",
+  "projectname": "gongjiang-clone",
+  "description": "工匠小能手 私人复刻版 (无限闪电) — local only, not published",
+  "compileType": "miniprogram",
+  "libVersion": "3.3.4",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": false,
+    "newFeature": true,
+    "coverView": true,
+    "showShadowRootInWxmlPanel": true,
+    "ignoreUploadUnusedFiles": true
+  },
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

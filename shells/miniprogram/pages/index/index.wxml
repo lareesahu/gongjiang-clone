@@ -1,0 +1,13 @@
+<view class="page">
+  <canvas
+    type="2d"
+    id="game"
+    class="game"
+    style="top: {{top}}px; height: {{canvasH}}px;"
+    disable-scroll="true"
+    bindtouchstart="onTouchStart"
+    bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+    bindtouchcancel="onTouchCancel"
+  ></canvas>
+</view>
