@@ -72,6 +72,7 @@
 
   resize();
   loadAll(function () {
+    g.GJ_APP.ready = true;
     requestAnimationFrame(frame);
     if (fresh) {
       // chapter 1 opens with 苏雪 waking up in 1988

@@ -32,10 +32,11 @@ async def main():
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
         page.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
-        await page.goto(URL)
+        await page.goto(URL, wait_until='domcontentloaded', timeout=120000)
         await page.evaluate("localStorage.clear()")
-        await page.reload()
-        await page.wait_for_timeout(1800)
+        await page.reload(wait_until='domcontentloaded', timeout=120000)
+        await page.wait_for_function("window.GJ_APP && window.GJ_APP.ready === true", timeout=180000)
+        await page.wait_for_timeout(800)
 
         # opening dialog: advance until a picture is on screen (dialog 101 has dialogPic lines)
         for _ in range(12):
@@ -156,8 +157,9 @@ async def main():
         # wide desktop viewport 1440: same game, still sane
         ctx2 = await b.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
         pg2 = await ctx2.new_page()
-        await pg2.goto(URL)
-        await pg2.wait_for_timeout(1500)
+        await pg2.goto(URL, wait_until='domcontentloaded', timeout=120000)
+        await pg2.wait_for_function("window.GJ_APP && window.GJ_APP.ready === true", timeout=180000)
+        await pg2.wait_for_timeout(800)
         await pg2.screenshot(path=os.path.join(OUT, '30-wide-1440.png'))
 
         check('no page errors', len([e for e in errs if 'favicon' not in e and '404' not in e]) == 0, errs[:4])

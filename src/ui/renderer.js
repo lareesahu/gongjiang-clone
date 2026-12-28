@@ -579,7 +579,7 @@
       var now = Date.now();
       ui.toasts = ui.toasts.filter(function (t) { return t.until > now; });
       for (var i = 0; i < ui.toasts.length; i++) {
-        var t = ui.toasts[i], y = 120 + i * 34;
+        var t = ui.toasts[i], y = 186 + i * 34;
         var w = textW(t.text, 12.5, true) + 32;
         var x = (W - w) / 2;
         fillRR(x, y, w, 28, 14, t.kind === 'error' ? 'rgba(224,82,67,0.92)' : 'rgba(60,36,12,0.86)');
