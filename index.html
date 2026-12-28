@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>工匠小能手 · 杂货铺（复刻）</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #F1DDB8; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center;
+         font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+         -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #wrap { position: relative; width: 100vw; height: 100vh; max-width: 480px; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game"></canvas></div>
+<script src="./src/data/items.js"></script>
+<script src="./src/data/levels.js"></script>
+<script src="./src/data/meta.js"></script>
+<script src="./src/data/orders.js"></script>
+<script src="./src/data/room.js"></script>
+<script src="./src/data/story.js"></script>
+<script src="./src/data/shop.js"></script>
+<script src="./src/data/manifest.js"></script>
+<script src="./src/core/config.js"></script>
+<script src="./src/core/engine.js"></script>
+<script src="./src/ui/renderer.js"></script>
+<script src="./shell.js"></script>
+</body>
+</html>

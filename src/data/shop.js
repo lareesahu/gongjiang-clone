@@ -1,0 +1,4 @@
+/* OfferSO GemOffer packs (RMB cents / 100 -> yuan; RewardStr -> [currencyId, amount]) */
+(function(g){var d=[{"id":101,"name":"迷你钻石礼包","yuan":8.0,"reward":[[2,100]],"tag":"","minLv":3,"double":0},{"id":102,"name":"小型钻石礼包","yuan":30.0,"reward":[[2,380]],"tag":"","minLv":3,"double":0},{"id":103,"name":"中等钻石礼包","yuan":68.0,"reward":[[2,880]],"tag":"热销","minLv":3,"double":0},{"id":104,"name":"大型钻石礼包","yuan":128.0,"reward":[[2,1650]],"tag":"","minLv":3,"double":0},{"id":105,"name":"特大钻石礼包","yuan":328.0,"reward":[[2,4200]],"tag":"","minLv":3,"double":0},{"id":106,"name":"超级钻石礼包","yuan":648.0,"reward":[[2,8250]],"tag":"超值","minLv":3,"double":0}];
+if(typeof module!=="undefined"&&module.exports){module.exports=d;}
+(g.GJ_DATA=g.GJ_DATA||{});g.GJ_DATA.shop=d;})(typeof globalThis!=="undefined"?globalThis:this);
